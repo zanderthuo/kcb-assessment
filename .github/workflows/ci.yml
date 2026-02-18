@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # 1) Build + install starter into local repo
+      - name: Build starter
+        run: mvn -f p11-masking-spring-boot-starter/pom.xml -DskipTests clean install
+
+      # 2) Run demo tests + jacoco (verify triggers report)
+      - name: Test demo + coverage
+        run: mvn -f books-api-demo/pom.xml clean verify
+
+      # 3) Upload coverage report
+      - name: Upload JaCoCo report
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: books-api-demo/target/site/jacoco

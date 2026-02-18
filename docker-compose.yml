@@ -1,0 +1,32 @@
+services:
+  h2:
+    image: oscarfonts/h2:latest
+    container_name: h2
+    ports:
+      - "1521:1521"
+      - "8082:81"
+    environment:
+      H2_OPTIONS: >
+        -tcp -tcpAllowOthers -tcpPort 1521
+        -web -webAllowOthers -webPort 81
+        -ifNotExists
+    volumes:
+      - h2-data:/opt/h2-data
+
+  books-api-demo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: books-api-demo
+    depends_on:
+      - h2
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:h2:tcp://h2:1521/opt/h2-data/books_db
+      SPRING_DATASOURCE_USERNAME: sa
+      SPRING_DATASOURCE_PASSWORD: ""
+
+volumes:
+  h2-data:
